@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.Clearable;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -88,9 +89,13 @@ public final class AllocationManager extends SavedData {
     }
 
     private static void clearContents(ServerLevel level, BlockPos start, Vec3i size) {
-        for (var pos : BlockPos.betweenClosed(start, start.offset(size)))
-            if (level.getBlockEntity(pos) instanceof Clearable clearable)
+        for (var pos : BlockPos.betweenClosed(start, start.offset(size))) {
+            var blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof Clearable clearable)
                 clearable.clearContent();
+            if (blockEntity instanceof RandomizableContainer randomizableContainer)
+                randomizableContainer.setLootTable(null);
+        }
     }
 
     public boolean destruct(MinecraftServer server, Pointer pointer) {
@@ -115,6 +120,7 @@ public final class AllocationManager extends SavedData {
     }
 
     public void reset() {
+        // TODO remove player placed block attachments
         rectangleAllocator.clear();
         setDirty();
     }

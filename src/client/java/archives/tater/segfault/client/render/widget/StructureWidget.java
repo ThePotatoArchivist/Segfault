@@ -42,7 +42,7 @@ public class StructureWidget extends AbstractWidget {
 
         if (old == null) {
             yRot = 45;
-            xRot = 35;
+            xRot = 30;
         } else {
             yRot = old.yRot;
             xRot = old.xRot;
