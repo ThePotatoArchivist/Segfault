@@ -1,7 +1,6 @@
 package archives.tater.segfault.client.screen;
 
 import archives.tater.segfault.Segfault;
-import archives.tater.segfault.client.mixin.EntityRenderDispatcherAccessor;
 import archives.tater.segfault.client.render.pip.GuiStructureRenderer;
 import archives.tater.segfault.client.render.widget.StructureWidget;
 import archives.tater.segfault.menu.StructDesignerMenu;
@@ -18,7 +17,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -46,7 +44,7 @@ public class StructDesignerScreen extends AbstractContainerScreen<StructDesigner
     private final Player player;
     @SuppressWarnings("NotNullFieldNotInitialized")
     private EditBox name;
-    private final @Nullable BlockModelRenderState @Nullable[][][] structure;
+    private final GuiStructureRenderer.@Nullable StructureMesh structure;
     private @Nullable StructureWidget structureWidget;
     private @Nullable AbstractButton button;
 
@@ -56,8 +54,8 @@ public class StructDesignerScreen extends AbstractContainerScreen<StructDesigner
         inventoryLabelY = 86;
 
         if (menu.box != null)
-            structure = GuiStructureRenderer.extract(
-                    ((EntityRenderDispatcherAccessor) minecraft.getEntityRenderDispatcher()).getBlockModelResolver(),
+            structure = GuiStructureRenderer.bakeMesh(
+                    minecraft.getModelManager().getBlockStateModelSet(),
                     minecraft.level,
                     menu.box
             );

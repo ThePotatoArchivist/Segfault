@@ -2,30 +2,35 @@ package archives.tater.segfault.client.render.pip;
 
 import archives.tater.segfault.Segfault;
 
+import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.Mesh;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableMesh;
+import net.fabricmc.fabric.api.client.renderer.v1.render.ChunkSectionLayerHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.BlockModelRenderState;
-import net.minecraft.client.renderer.block.BlockModelResolver;
-import net.minecraft.client.renderer.block.model.BlockDisplayContext;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureRenderer.State> {
 
-    private static final BlockDisplayContext DISPLAY_CONTEXT = BlockDisplayContext.create();
+    private static final MutableMesh mutableMesh = Renderer.get().mutableMesh();
 
     private final Minecraft minecraft;
 
@@ -47,29 +52,12 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
         poseStack.rotate(Axis.XP.rotationDegrees(-renderState.xRot));
         poseStack.rotate(Axis.YP.rotationDegrees(-renderState.yRot));
         poseStack.translate(
-                -renderState.blockStates.length / 2f,
-                -renderState.blockStates[0].length / 2f,
-                -renderState.blockStates[0][0].length / 2f
+                -renderState.structure.sizeX / 2f,
+                -renderState.structure.sizeY / 2f,
+                -renderState.structure.sizeZ / 2f
         );
 
-        poseStack.pushPose();
-        for (var slice : renderState.blockStates) {
-            poseStack.pushPose();
-            for (var line : slice) {
-                poseStack.pushPose();
-                for (var state : line) {
-                    if (state != null)
-                        state.submit(poseStack, submitNodeCollector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
-
-                    poseStack.translate(0, 0, 1);
-                }
-                poseStack.popPose();
-                poseStack.translate(0, 1, 0);
-            }
-            poseStack.popPose();
-            poseStack.translate(1, 0, 0);
-        }
-        poseStack.popPose();
+        submitNodeCollector.submitBlockModel(poseStack, ChunkSectionLayerHelper::getMovingBlockRenderType, true, List.of(), renderState.structure.mesh, new int[]{}, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
     }
 
     @Override
@@ -77,11 +65,15 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
         return Segfault.MOD_ID + ":structure";
     }
 
-    public static @Nullable BlockModelRenderState[][][] extract(BlockModelResolver blockModelResolver, BlockGetter level, BoundingBox box) {
+    public static StructureMesh bakeMesh(BlockStateModelSet models, BlockAndTintGetter level, BoundingBox box) {
+        var mesh = mutableMesh;
+        mesh.clear();
+        var modelBlockRenderer = Renderer.get().altModelBlockRenderer(true, true, BlockColors.createDefault());
+        var emitter = mesh.emitter();
+
         var xSpan = box.getXSpan();
         var ySpan = box.getYSpan();
         var zSpan = box.getZSpan();
-        var states = new BlockModelRenderState[xSpan][ySpan][zSpan];
         var pos = new BlockPos.MutableBlockPos();
         for (var x = 0; x < xSpan; x++) {
             pos.setX(box.minX() + x);
@@ -92,18 +84,19 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
 
                     var state = level.getBlockState(pos);
                     if (state.isAir()) continue;
-                    var renderState = new BlockModelRenderState();
-                    blockModelResolver.update(renderState, state, DISPLAY_CONTEXT);
-                    states[x][y][z] = renderState;
+                    var model = models.get(state);
+                    modelBlockRenderer.tesselateBlock(emitter, x, y, z, level, pos, state, model, state.getSeed(pos));
                 }
             }
         }
 
-        return states;
+        return new StructureMesh(mesh.immutableCopy(), xSpan, ySpan, zSpan);
     }
 
+    public record StructureMesh(Mesh mesh, int sizeX, int sizeY, int sizeZ) {}
+
     public record State(
-            @Nullable BlockModelRenderState[][][] blockStates,
+            StructureMesh structure,
             float yRot,
             float xRot,
             int x0,
@@ -115,7 +108,7 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
             @Nullable ScreenRectangle bounds
     ) implements PictureInPictureRenderState {
         public State(
-                @Nullable BlockModelRenderState[][][] blockStates,
+                StructureMesh structure,
                 float yRot,
                 float xRot,
                 int x0,
@@ -125,7 +118,7 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
                 float scale,
                 @Nullable ScreenRectangle scissorArea
         ) {
-            this(blockStates, yRot, xRot, x0, y0, x1, y1, scale, scissorArea, PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea));
+            this(structure, yRot, xRot, x0, y0, x1, y1, scale, scissorArea, PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea));
         }
     }
 }
