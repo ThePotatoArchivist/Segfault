@@ -55,7 +55,7 @@ public class StructDesignerScreen extends AbstractContainerScreen<StructDesigner
 
         if (menu.box != null)
             structure = GuiStructureRenderer.bakeMesh(
-                    minecraft.getModelManager().getBlockStateModelSet(),
+                    minecraft.getModelManager(),
                     minecraft.level,
                     menu.box
             );

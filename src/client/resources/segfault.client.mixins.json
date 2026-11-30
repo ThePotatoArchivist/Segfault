@@ -11,8 +11,12 @@
     "requireAnnotations": true
   },
   "mixins": [
+    "blockmodel.CompositeBlockModelAccessor",
+    "blockmodel.ConditionalBlockModelAccessor",
     "DebugRendererMixin",
     "EntityRenderDispatcherAccessor",
-    "KeyboardHandlerMixin"
+    "KeyboardHandlerMixin",
+    "blockmodel.SelectBlockModelAccessor",
+    "blockmodel.SpecialBlockModelWrapperAccessor"
   ]
 }

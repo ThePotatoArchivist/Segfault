@@ -2,6 +2,10 @@ package archives.tater.segfault.client.render.pip;
 
 import archives.tater.segfault.Segfault;
 import archives.tater.segfault.client.BoundedBlockAndTintGetter;
+import archives.tater.segfault.client.mixin.blockmodel.CompositeBlockModelAccessor;
+import archives.tater.segfault.client.mixin.blockmodel.ConditionalBlockModelAccessor;
+import archives.tater.segfault.client.mixin.blockmodel.SelectBlockModelAccessor;
+import archives.tater.segfault.client.mixin.blockmodel.SpecialBlockModelWrapperAccessor;
 
 import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.Mesh;
@@ -18,15 +22,19 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.BlockStateModelSet;
+import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
+import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureRenderer.State> {
@@ -58,7 +66,7 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
                 -renderState.structure.sizeZ / 2f
         );
 
-        submitNodeCollector.submitBlockModel(poseStack, ChunkSectionLayerHelper::getMovingBlockRenderType, true, List.of(), renderState.structure.mesh, new int[]{}, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+        renderState.structure.submit(submitNodeCollector, poseStack);
     }
 
     @Override
@@ -66,12 +74,16 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
         return Segfault.MOD_ID + ":structure";
     }
 
-    public static StructureMesh bakeMesh(BlockStateModelSet models, BlockAndTintGetter level, BoundingBox box) {
+    public static StructureMesh bakeMesh(ModelManager modelManager, BlockAndTintGetter level, BoundingBox box) {
+        var blockModels = modelManager.getBlockModelSet();
+        var blockStateModels = modelManager.getBlockStateModelSet();
+
         var mesh = mutableMesh;
         mesh.clear();
         var modelBlockRenderer = Renderer.get().altModelBlockRenderer(true, true, BlockColors.createDefault());
         var emitter = mesh.emitter();
         var boundedBlockGetter = new BoundedBlockAndTintGetter(level, box);
+        var specialModels = new ArrayList<StructureMesh.Special>();
 
         var xSpan = box.getXSpan();
         var ySpan = box.getYSpan();
@@ -86,16 +98,46 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
 
                     var state = level.getBlockState(pos);
                     if (state.isAir()) continue;
-                    var model = models.get(state);
+                    var model = blockStateModels.get(state);
                     modelBlockRenderer.tesselateBlock(emitter, x, y, z, boundedBlockGetter, pos, state, model, state.getSeed(pos));
+
+                    var specialModel = getSpecialModel(blockModels.get(state));
+                    if (specialModel != null)
+                        specialModels.add(new StructureMesh.Special(specialModel.getSpecialRenderer(), specialModel.getTransformation(), x, y, z));
                 }
             }
         }
 
-        return new StructureMesh(mesh.immutableCopy(), xSpan, ySpan, zSpan);
+        return new StructureMesh(mesh.immutableCopy(), specialModels, xSpan, ySpan, zSpan);
     }
 
-    public record StructureMesh(Mesh mesh, int sizeX, int sizeY, int sizeZ) {}
+    private static @Nullable SpecialBlockModelWrapperAccessor<?> getSpecialModel(@Nullable BlockModel model) {
+        return switch (model) {
+            case SpecialBlockModelWrapperAccessor<?> special -> special;
+            case CompositeBlockModelAccessor composite -> getSpecialModel(composite.getCustom());
+            case ConditionalBlockModelAccessor conditional -> getSpecialModel(conditional.getOnFalse());
+            case SelectBlockModelAccessor<?> select -> getSpecialModel(select.getModels().get(null));
+            case null, default -> null;
+        };
+    }
+
+    public record StructureMesh(Mesh mesh, List<Special> specialModels, int sizeX, int sizeY, int sizeZ) {
+        public void submit(SubmitNodeCollector submitNodeCollector, PoseStack poseStack) {
+            submitNodeCollector.submitBlockModel(poseStack, ChunkSectionLayerHelper::getMovingBlockRenderType, true, List.of(), mesh, new int[]{}, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+            for (var special : specialModels)
+                special.submit(poseStack, submitNodeCollector);
+        }
+
+        public record Special(SpecialModelRenderer<?> renderer, Matrix4fc transformation, int posX, int posY, int posZ) {
+            public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+                poseStack.pushPose();
+                poseStack.translate(posX, posY, posZ);
+                poseStack.mulPose(transformation);
+                renderer.submit(null, poseStack, submitNodeCollector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, false, 0);
+                poseStack.popPose();
+            }
+        }
+    }
 
     public record State(
             StructureMesh structure,
