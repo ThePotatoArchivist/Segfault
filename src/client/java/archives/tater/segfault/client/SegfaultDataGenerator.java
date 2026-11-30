@@ -32,6 +32,7 @@ public class SegfaultDataGenerator implements DataGeneratorEntrypoint {
 				Registries.DIMENSION_TYPE,
 				Registries.BIOME
 		)));
+		pack.addProvider(ModEntityTagsProvider::new);
 
 		pack.addProvider(ModModelProvider::new);
 		pack.addProvider(ModLanguageProvider::new);

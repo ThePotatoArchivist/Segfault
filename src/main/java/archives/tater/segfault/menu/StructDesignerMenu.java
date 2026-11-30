@@ -15,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Unit;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -42,6 +43,8 @@ public class StructDesignerMenu extends AbstractContainerMenu {
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_OUTPUT = 1;
     public static final int BUTTON_CREATE = 0;
+    public static final ScopedValue<Unit> STRUCT_ENTITIES_SCOPE = ScopedValue.newInstance();
+
     private final ContainerLevelAccess access;
     private final Container container = new SimpleContainer(2) {
         @Override
@@ -146,19 +149,22 @@ public class StructDesignerMenu extends AbstractContainerMenu {
 
     public static @Nullable StructTemplate saveStruct(ServerLevel level, Player player, BoundingBox box, String name) {
         var id = Segfault.id(name);
-        if (!StructureBlockEntity.saveStructure(
+        var success = ScopedValue.where(STRUCT_ENTITIES_SCOPE, Unit.INSTANCE).call(() -> StructureBlockEntity.saveStructure(
                 level,
                 id,
                 new BlockPos(box.minX(), box.minY(), box.minZ()),
                 new Vec3i(box.getXSpan(), box.getYSpan(), box.getZSpan()),
-                true,
+                false,
                 player.getPlainTextName(),
                 true,
                 List.of()
-        )) {
+        ));
+
+        if (!success) {
             Segfault.LOGGER.error("Failed to save structure!");
             return null;
         }
+
         return new StructTemplate(id);
     }
 

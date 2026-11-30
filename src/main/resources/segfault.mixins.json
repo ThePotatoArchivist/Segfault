@@ -9,7 +9,8 @@
     "BlockMixin",
     "LevelChunkMixin",
     "LevelMixin",
-    "LivingEntityMixin"
+    "LivingEntityMixin",
+    "StructureTemplateMixin"
   ],
   "injectors": {
     "defaultRequire": 1
