@@ -1,6 +1,7 @@
 package archives.tater.segfault.client.render.pip;
 
 import archives.tater.segfault.Segfault;
+import archives.tater.segfault.client.BoundedBlockAndTintGetter;
 
 import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.Mesh;
@@ -70,6 +71,7 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
         mesh.clear();
         var modelBlockRenderer = Renderer.get().altModelBlockRenderer(true, true, BlockColors.createDefault());
         var emitter = mesh.emitter();
+        var boundedBlockGetter = new BoundedBlockAndTintGetter(level, box);
 
         var xSpan = box.getXSpan();
         var ySpan = box.getYSpan();
@@ -85,7 +87,7 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
                     var state = level.getBlockState(pos);
                     if (state.isAir()) continue;
                     var model = models.get(state);
-                    modelBlockRenderer.tesselateBlock(emitter, x, y, z, level, pos, state, model, state.getSeed(pos));
+                    modelBlockRenderer.tesselateBlock(emitter, x, y, z, boundedBlockGetter, pos, state, model, state.getSeed(pos));
                 }
             }
         }
