@@ -3,10 +3,8 @@ package archives.tater.segfault.util;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
-import java.util.function.Supplier;
 
-public class LazyDerived<T, U> implements Supplier<U> {
-    private final Supplier<T> source;
+public class LazyDerived<T, U> implements Function<T, U> {
     private final Function<T, U> calculate;
 
     private @Nullable T lastKey;
@@ -14,14 +12,12 @@ public class LazyDerived<T, U> implements Supplier<U> {
 
     private @Nullable U value;
 
-    public LazyDerived(Supplier<T> source, Function<T, U> calculate) {
-        this.source = source;
+    public LazyDerived(Function<T, U> calculate) {
         this.calculate = calculate;
     }
 
     @Override
-    public U get() {
-        var key = source.get();
+    public U apply(T key) {
         var hash = key.hashCode();
         if (value != null && hash == lastKeyHash && key.equals(lastKey))
             return value;

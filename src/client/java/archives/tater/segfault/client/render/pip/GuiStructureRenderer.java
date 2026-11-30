@@ -2,10 +2,8 @@ package archives.tater.segfault.client.render.pip;
 
 import archives.tater.segfault.Segfault;
 import archives.tater.segfault.client.BoundedBlockAndTintGetter;
-import archives.tater.segfault.client.mixin.blockmodel.CompositeBlockModelAccessor;
-import archives.tater.segfault.client.mixin.blockmodel.ConditionalBlockModelAccessor;
-import archives.tater.segfault.client.mixin.blockmodel.SelectBlockModelAccessor;
-import archives.tater.segfault.client.mixin.blockmodel.SpecialBlockModelWrapperAccessor;
+import archives.tater.segfault.client.mixin.blockmodel.*;
+import archives.tater.segfault.util.LazyDerived;
 
 import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.Mesh;
@@ -22,6 +20,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockModelSet;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
@@ -29,6 +28,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import org.joml.Matrix4fc;
@@ -36,8 +36,21 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
+import static net.minecraft.util.Util.toMap;
 
 public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureRenderer.State> {
+
+    private static final LazyDerived<BlockModelSet, Map<BlockState, SpecialBlockModelWrapperAccessor<?>>> SPECIAL_MODELS = new LazyDerived<>(
+            blockModelSet -> ((BlockModelSetAccessor) blockModelSet).getBlockModelByStateCache().entrySet().stream()
+                    .<Map.Entry<BlockState, SpecialBlockModelWrapperAccessor<?>>>mapMulti((entry, yield) -> {
+                        var specialModel = getSpecialModel(entry.getValue());
+                        if (specialModel != null)
+                            yield.accept(Map.entry(entry.getKey(), specialModel));
+                    })
+                    .collect(toMap())
+    );
 
     private static final MutableMesh mutableMesh = Renderer.get().mutableMesh();
 
@@ -101,7 +114,7 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
                     var model = blockStateModels.get(state);
                     modelBlockRenderer.tesselateBlock(emitter, x, y, z, boundedBlockGetter, pos, state, model, state.getSeed(pos));
 
-                    var specialModel = getSpecialModel(blockModels.get(state));
+                    var specialModel = SPECIAL_MODELS.apply(blockModels).get(state);
                     if (specialModel != null)
                         specialModels.add(new StructureMesh.Special(specialModel.getSpecialRenderer(), specialModel.getTransformation(), x, y, z));
                 }
