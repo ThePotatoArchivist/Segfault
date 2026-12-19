@@ -27,13 +27,13 @@ public class DestructorMenu extends AbstractContainerMenu {
         checkContainerSize(destructor, CONTAINER_SIZE);
         destructor.startOpen(inventory.player);
 
-        addSlot(new Slot(destructor, DestructorBlockEntity.SLOT_INPUT, 53, 20) {
+        addSlot(new Slot(destructor, DestructorBlockEntity.SLOT_INPUT, 53, 20, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return itemStack.has(SegfaultModComponents.POINTER);
             }
         });
-        addSlot(new Slot(destructor, DestructorBlockEntity.SLOT_RESULT, 107, 20) {
+        addSlot(new Slot(destructor, DestructorBlockEntity.SLOT_RESULT, 107, 20, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return false;

@@ -22,17 +22,20 @@ import net.fabricmc.fabric.api.item.v1.ItemComponentTooltipProviderRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugEntryNoop;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.block.entity.StructureBlockEntity;
 
 public class SegfaultClient implements ClientModInitializer {
-	public static final Identifier DEBUG_CHUNK_GRID = DebugScreenEntries.register(Segfault.id("chunk_grid"), new DebugEntryNoop());
+	public static final ResourceKey<DebugScreenEntry> DEBUG_CHUNK_GRID = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, Segfault.id("chunk_grid"));
 
 	public static final SegfaultClientConfig CONFIG = SegfaultClientConfig.createToml(
 			FabricLoader.getInstance().getConfigDir(),
@@ -51,11 +54,13 @@ public class SegfaultClient implements ClientModInitializer {
 		ItemComponentTooltipProviderRegistry.addFirst(SegfaultModComponents.STORED_POINTER);
 		ItemComponentTooltipProviderRegistry.addFirst(SegfaultModComponents.POINTER);
 		ItemComponentTooltipProviderRegistry.addFirst(SegfaultModComponents.STRUCT_TEMPLATE);
-		MenuScreens.register(SegfaultModMenus.SINGLE_SLOT, SingleSlotScreen::new);
-		MenuScreens.register(SegfaultModMenus.CONSTRUCTOR, ConstructorScreen::new);
-		MenuScreens.register(SegfaultModMenus.DEREFERENCER, SingleSlotScreen::new);
-		MenuScreens.register(SegfaultModMenus.DESTRUCTOR, DestructorScreen::new);
-		MenuScreens.register(SegfaultModMenus.STRUCT_DESIGNER, StructDesignerScreen::new);
+		Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, DEBUG_CHUNK_GRID, new DebugEntryNoop());
+		var menus = (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN;
+		MenuScreens.register(menus, SegfaultModMenus.SINGLE_SLOT, SingleSlotScreen::new);
+		MenuScreens.register(menus, SegfaultModMenus.CONSTRUCTOR, ConstructorScreen::new);
+		MenuScreens.register(menus, SegfaultModMenus.DEREFERENCER, SingleSlotScreen::new);
+		MenuScreens.register(menus, SegfaultModMenus.DESTRUCTOR, DestructorScreen::new);
+		MenuScreens.register(menus, SegfaultModMenus.STRUCT_DESIGNER, StructDesignerScreen::new);
 		PictureInPictureRendererRegistry.register(GuiStructureRenderer::new);
 
 		ClientPlayNetworking.registerGlobalReceiver(SegfaultModNetworking.TELEPORT_SOUND, (_, context) -> {

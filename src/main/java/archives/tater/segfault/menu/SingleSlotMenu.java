@@ -32,12 +32,12 @@ public class SingleSlotMenu extends AbstractContainerMenu {
         super(menuType, containerId);
         this.container = container;
         checkContainerSize(container, 1);
-        addSlot(createSlot(container, 0, 80, 20));
+        addSlot(createSlot(container, 0, 80, 20, Slot.Section.CONTAINER));
         addStandardInventorySlots(inventory, 8, 51);
     }
 
-    protected Slot createSlot(Container container, int slot, int x, int y) {
-        return new Slot(container, slot, x, y);
+    protected Slot createSlot(Container container, int slot, int x, int y, Slot.Section section) {
+        return new Slot(container, slot, x, y, section);
     }
 
     @Override

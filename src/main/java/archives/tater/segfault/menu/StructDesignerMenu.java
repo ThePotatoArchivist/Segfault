@@ -67,13 +67,13 @@ public class StructDesignerMenu extends AbstractContainerMenu {
         this.access = access;
         this.box = box;
 
-        addSlot(new Slot(container, SLOT_INPUT, 89, 39) {
+        addSlot(new Slot(container, SLOT_INPUT, 89, 39, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return itemStack.is(SegfaultModItems.EMPTY_STRUCT_TEMPLATE);
             }
         });
-        addSlot(new Slot(container, SLOT_OUTPUT, 143, 39) {
+        addSlot(new Slot(container, SLOT_OUTPUT, 143, 39, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return false;

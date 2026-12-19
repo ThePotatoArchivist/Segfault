@@ -18,8 +18,8 @@ public class DereferencerMenu extends SingleSlotMenu {
     }
 
     @Override
-    protected Slot createSlot(Container container, int slot, int x, int y) {
-        return new Slot(container, slot, x, y) {
+    protected Slot createSlot(Container container, int slot, int x, int y, Slot.Section section) {
+        return new Slot(container, slot, x, y, section) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return itemStack.has(SegfaultModComponents.POINTER);

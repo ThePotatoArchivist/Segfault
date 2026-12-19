@@ -9,6 +9,7 @@ import archives.tater.segfault.network.SetStructNamePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.WidgetSprites;
@@ -16,7 +17,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -102,8 +102,8 @@ public class StructDesignerScreen extends AbstractContainerScreen<StructDesigner
             }
 
             @Override
-            protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BUTTON_SPRITES.get(isActive(), isHoveredOrFocused()), x, y, 22, 22);
+            protected void extractContents(GuiGraphicsExtractor graphics) {
+                graphics.blitSprite(GuiPipeline.TEXTURED, BUTTON_SPRITES.get(isActive(), isHighlighted()), x, y, 22, 22);
             }
 
             @Override
@@ -147,8 +147,8 @@ public class StructDesignerScreen extends AbstractContainerScreen<StructDesigner
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
-        super.extractLabels(graphics, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         var box = menu.box;
         if (box == null) {
             var text = NOT_FOUND_TEXT;
@@ -159,22 +159,17 @@ public class StructDesignerScreen extends AbstractContainerScreen<StructDesigner
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, CONTAINER_LOCATION, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 menu.getSlot(0).hasItem() ? TEXT_FIELD_SPRITE : TEXT_FIELD_DISABLED_SPRITE,
                 leftPos + 77,
                 topPos + 16,
                 92,
                 16
         );
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
     }
 
     @Override

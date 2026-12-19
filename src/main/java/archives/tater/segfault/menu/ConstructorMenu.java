@@ -27,19 +27,19 @@ public class ConstructorMenu extends AbstractContainerMenu {
         checkContainerSize(constructor, CONTAINER_SIZE);
         constructor.startOpen(inventory.player);
 
-        addSlot(new Slot(constructor, ConstructorBlockEntity.SLOT_INPUT, 53, 20) {
+        addSlot(new Slot(constructor, ConstructorBlockEntity.SLOT_INPUT, 53, 20, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return itemStack.has(SegfaultModComponents.POINTER);
             }
         });
-        addSlot(new Slot(constructor, ConstructorBlockEntity.SLOT_TEMPLATE, 80, 42) {
+        addSlot(new Slot(constructor, ConstructorBlockEntity.SLOT_TEMPLATE, 80, 42, Slot.Section.SECOND_INPUT) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return itemStack.has(SegfaultModComponents.STRUCT_TEMPLATE);
             }
         });
-        addSlot(new Slot(constructor, ConstructorBlockEntity.SLOT_RESULT, 107, 20) {
+        addSlot(new Slot(constructor, ConstructorBlockEntity.SLOT_RESULT, 107, 20, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return false;

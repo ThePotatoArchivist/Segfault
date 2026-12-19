@@ -49,7 +49,7 @@ public class StructureWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.guiRenderState.addPicturesInPictureState(new GuiStructureRenderer.State(
                 structure,
                 (int) yRot,

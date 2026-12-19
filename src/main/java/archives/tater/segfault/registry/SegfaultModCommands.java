@@ -1,8 +1,8 @@
 package archives.tater.segfault.registry;
 
 import archives.tater.segfault.Segfault;
-import archives.tater.segfault.data.AllocationManager;
 import archives.tater.segfault.block.StructFrameHelper;
+import archives.tater.segfault.data.AllocationManager;
 import archives.tater.segfault.data.PlayerPlacedBlocks;
 
 import com.mojang.brigadier.Command;
@@ -15,6 +15,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 
+import static net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS;
 import static net.minecraft.commands.Commands.*;
 import static net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos;
 import static net.minecraft.commands.arguments.coordinates.BlockPosArgument.getLoadedBlockPos;
