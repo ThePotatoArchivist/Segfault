@@ -54,7 +54,7 @@ public abstract sealed class GridNode {
     public static final class Split extends GridNode {
 
         public final boolean vertical;
-        public List<GridNode> children = new LinkedList<>();
+        public final List<GridNode> children = new LinkedList<>();
 
         private Split(GridRegion region, boolean vertical) {
             super(region);

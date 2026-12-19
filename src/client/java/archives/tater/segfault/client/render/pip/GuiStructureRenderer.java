@@ -31,10 +31,11 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
+import com.google.common.collect.ImmutableList;
+import org.jetbrains.annotations.Unmodifiable;
 import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -96,7 +97,7 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
         var modelBlockRenderer = Renderer.get().altModelBlockRenderer(true, true, BlockColors.createDefault());
         var emitter = mesh.emitter();
         var boundedBlockGetter = new BoundedBlockAndTintGetter(level, box);
-        var specialModels = new ArrayList<StructureMesh.Special>();
+        var specialModels = ImmutableList.<StructureMesh.Special>builder();
 
         var xSpan = box.getXSpan();
         var ySpan = box.getYSpan();
@@ -121,7 +122,7 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
             }
         }
 
-        return new StructureMesh(mesh.immutableCopy(), specialModels, xSpan, ySpan, zSpan);
+        return new StructureMesh(mesh.immutableCopy(), specialModels.build(), xSpan, ySpan, zSpan);
     }
 
     private static @Nullable SpecialBlockModelWrapperAccessor<?> getSpecialModel(@Nullable BlockModel model) {
@@ -134,7 +135,7 @@ public class GuiStructureRenderer extends PictureInPictureRenderer<GuiStructureR
         };
     }
 
-    public record StructureMesh(Mesh mesh, List<Special> specialModels, int sizeX, int sizeY, int sizeZ) {
+    public record StructureMesh(Mesh mesh, @Unmodifiable List<Special> specialModels, int sizeX, int sizeY, int sizeZ) {
         public void submit(SubmitNodeCollector submitNodeCollector, PoseStack poseStack) {
             submitNodeCollector.submitBlockModel(poseStack, ChunkSectionLayerHelper::getMovingBlockRenderType, true, List.of(), mesh, new int[]{}, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
             for (var special : specialModels)

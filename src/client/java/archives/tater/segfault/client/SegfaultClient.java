@@ -63,9 +63,9 @@ public class SegfaultClient implements ClientModInitializer {
 		MenuScreens.register(menus, SegfaultModMenus.STRUCT_DESIGNER, StructDesignerScreen::new);
 		PictureInPictureRendererRegistry.register(GuiStructureRenderer::new);
 
-		ClientPlayNetworking.registerGlobalReceiver(SegfaultModNetworking.TELEPORT_SOUND, (_, context) -> {
-			context.client().getSoundManager().play(SimpleSoundInstance.forLocalAmbience(SoundEvents.PLAYER_TELEPORT, context.player().getRandom().nextFloat() * 0.4F + 0.8F, 1));
-		});
+		ClientPlayNetworking.registerGlobalReceiver(SegfaultModNetworking.TELEPORT_SOUND, (_, context) ->
+				context.client().getSoundManager().play(SimpleSoundInstance.forLocalAmbience(SoundEvents.PLAYER_TELEPORT, context.player().getRandom().nextFloat() * 0.4F + 0.8F, 1))
+		);
 
 		var renderAllocations = CONFIG.client.allocationDebugRenderer;
 		ClientDebugSubscriptionRegistry.register(SegfaultModDebug.ALLOCATION, renderAllocations);

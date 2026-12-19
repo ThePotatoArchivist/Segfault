@@ -25,7 +25,7 @@ public sealed interface PatchedMap<K, V> {
 
     static <K, V> @Nullable V remove(AttachmentTarget target, AttachmentType<PatchedMap<K, V>> type, K key) {
         var current = target.getAttached(type);
-        if (current == null || current instanceof Base<K, V>(var values) && !values.containsKey(key))
+        if (current == null || current instanceof Base(var values) && !values.containsKey(key))
             return null;
 
         var newPatch = new HashMap<K, V>();

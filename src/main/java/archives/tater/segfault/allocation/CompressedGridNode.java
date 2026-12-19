@@ -6,7 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.ExtraCodecs;
 
-import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 import static archives.tater.segfault.allocation.GridRegion.region;
@@ -33,7 +33,6 @@ public sealed interface CompressedGridNode {
         return switch (node) {
             case GridNode.Leaf leaf -> Leaf.compress(leaf);
             case GridNode.Split split -> Split.compress(split);
-            default -> throw new IllegalStateException("Unexpected value: " + node);
         };
     }
 
@@ -64,7 +63,7 @@ public sealed interface CompressedGridNode {
 
         @Override
         public GridNode decompress(GridRegion region) {
-            var children = new ArrayList<GridNode>(this.children.size());
+            var children = new LinkedList<GridNode>();
             int offset = vertical ? region.startY() : region.startX();
             for (var entry : this.children) {
                 children.add(entry.node.decompress(vertical
